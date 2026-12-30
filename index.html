@@ -1,83 +1,155 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TRICKY TILES</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101522">
+<title>TRICKY TILES 2.0</title>
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;min-height:100vh;padding:22px 14px;
  font-family:Arial,sans-serif;color:#f5f1e8;
- background:radial-gradient(circle at top,#29344b,#101522 65%);
+ background:radial-gradient(circle at 50% 0%,#293b59,#101522 65%);
  display:flex;justify-content:center;align-items:center
 }
-.game{width:100%;max-width:440px;text-align:center}
-h1{font-size:34px;letter-spacing:4px;margin:8px 0;color:#f6ca72}
-.sub{color:#aab4c7;margin-bottom:24px}
-.stats{display:flex;justify-content:space-around;
- background:#202b3d;border:1px solid #39465b;
- border-radius:14px;padding:14px;margin-bottom:20px}
-.stat strong{display:block;font-size:22px;color:#f6ca72;margin-top:5px}
-.board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.game{width:100%;max-width:460px;text-align:center}
+h1{font-size:clamp(27px,8vw,38px);letter-spacing:4px;margin:8px 0;color:#f6ca72}
+.sub{color:#aab4c7;margin-bottom:18px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;
+ background:#202b3d;border:1px solid #39465b;border-radius:14px;
+ padding:12px 5px;margin-bottom:17px}
+.stat{font-size:11px;color:#b7c1d2}
+.stat strong{display:block;font-size:19px;color:#f6ca72;margin-top:6px}
+.progress{height:6px;background:#263247;border-radius:8px;overflow:hidden;margin:0 0 18px}
+#bar{height:100%;width:1%;background:#f6ca72;transition:width .3s}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .tile{
- aspect-ratio:1;border:1px solid #56647b;border-radius:15px;
+ aspect-ratio:1;border:1px solid #56647b;border-radius:14px;
  background:linear-gradient(145deg,#34435b,#202b3d);
- color:white;font-size:34px;font-weight:bold;
- cursor:pointer;box-shadow:0 4px 0 #111827
+ color:white;font-size:clamp(22px,7vw,36px);font-weight:bold;
+ cursor:pointer;box-shadow:0 4px 0 #111827;
+ display:flex;align-items:center;justify-content:center;
+ transition:transform .12s,background .2s;
+ touch-action:manipulation
 }
-.tile:active{transform:translateY(3px);box-shadow:none}
+.tile:active{transform:scale(.95)}
 .tile.correct{background:#176b58;border-color:#48d6a0}
-.tile.wrong{background:#8a3542}
-.message{min-height:48px;margin:20px 0;color:#dce4f2}
-button.action{
- border:0;border-radius:12px;padding:14px 22px;
- background:#f2c46d;color:#1b2230;font-size:16px;
- font-weight:bold;cursor:pointer;margin:5px
+.tile.wrong{background:#8a3542;opacity:.65}
+.tile:disabled{cursor:default}
+.message{min-height:44px;margin:17px 0;color:#dce4f2;font-size:14px}
+.actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.action{
+ border:0;border-radius:12px;padding:13px 17px;
+ background:#f2c46d;color:#1b2230;font-size:14px;
+ font-weight:bold;cursor:pointer;touch-action:manipulation
 }
-button.action.secondary{background:#34435b;color:white}
-.footer{font-size:12px;color:#8995a9;margin-top:24px}
+.secondary{background:#34435b;color:white}
+.action:active{transform:scale(.96)}
+.bottom{margin-top:19px;color:#8995a9;font-size:12px}
+.panel{margin:14px 0;padding:13px;background:#202b3d;
+ border:1px solid #39465b;border-radius:13px;font-size:13px}
+#sound{position:absolute;right:15px;top:15px}
 </style>
 </head>
 <body>
 <main class="game">
+<button class="action secondary" id="sound" onclick="toggleSound()">SOUND: ON</button>
 <h1>TRICKY TILES</h1>
-<div class="sub">Think fast. Find the hidden pattern.</div>
+<div class="sub">Train your brain. Beat all 100 levels!</div>
 
 <div class="stats">
- <div>LEVEL<strong id="level">1</strong></div>
- <div>SCORE<strong id="score">0</strong></div>
- <div>LIVES<strong id="lives">3</strong></div>
+ <div class="stat">LEVEL<strong id="level">1</strong></div>
+ <div class="stat">SCORE<strong id="score">0</strong></div>
+ <div class="stat">LIVES<strong id="lives">3</strong></div>
+ <div class="stat">COINS<strong id="coins">0</strong></div>
 </div>
-
+<div class="progress"><div id="bar"></div></div>
 <div class="board" id="board"></div>
-<div class="message" id="message">Find the tile that is different!</div>
-<button class="action" onclick="startGame()">NEW GAME</button>
-<button class="action secondary" onclick="showHint()">HINT</button>
-<div class="footer">TRICKY TILES · A brain challenge</div>
+<div class="message" id="message">Find the one different tile!</div>
+
+<div class="actions">
+ <button class="action" onclick="hint()">HINT · 5 COINS</button>
+ <button class="action secondary" onclick="newRun()">NEW GAME</button>
+</div>
+<div class="panel">
+ <div id="best">BEST SCORE: 0</div>
+ <div id="reward" style="margin-top:8px"></div>
+ <button class="action secondary" style="margin-top:10px" onclick="dailyReward()">DAILY BONUS</button>
+</div>
+<div class="bottom">TRICKY TILES 2.0 · Can you reach level 100?</div>
 </main>
 
 <script>
-let level=1,score=0,lives=3,answer=0,locked=false;
-const symbols=["●","◆","▲","★","■","♥","✦","⬟"];
+const shapes=["●","◆","▲","★","■","♥","✦","⬟","✚","☀","⬢","♣"];
+const $=id=>document.getElementById(id);
+let level=1,score=0,lives=3,coins=0,best=0;
+let answer=-1,locked=false,sound=true,audio=null;
+let saved=null;
+
+try{
+ saved=JSON.parse(localStorage.getItem("trickyTilesSave")||"null");
+}catch(e){saved=null}
+
+if(saved){
+ level=Math.min(100,Math.max(1,saved.level||1));
+ score=Math.max(0,saved.score||0);
+ lives=Math.min(3,Math.max(1,saved.lives||3));
+ coins=Math.max(0,saved.coins||0);
+ best=Math.max(0,saved.best||0);
+}
+
+function save(){
+ try{
+ localStorage.setItem("trickyTilesSave",JSON.stringify({
+ level,score,lives,coins,best
+ }));
+ }catch(e){}
+}
 
 function update(){
- document.getElementById("level").textContent=level;
- document.getElementById("score").textContent=score;
- document.getElementById("lives").textContent=lives;
+ $("level").textContent=level;
+ $("score").textContent=score;
+ $("lives").textContent=lives;
+ $("coins").textContent=coins;
+ $("best").textContent="BEST SCORE: "+best;
+ $("bar").style.width=level+"%";
 }
+
+function play(freq){
+ if(!sound)return;
+ try{
+ audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+ const osc=audio.createOscillator();
+ const gain=audio.createGain();
+ osc.connect(gain);gain.connect(audio.destination);
+ osc.frequency.value=freq;
+ gain.gain.setValueAtTime(.08,audio.currentTime);
+ gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.18);
+ osc.start();osc.stop(audio.currentTime+.2);
+ }catch(e){}
+}
+
+function toggleSound(){
+ sound=!sound;
+ $("sound").textContent="SOUND: "+(sound?"ON":"OFF");
+}
+
 function makeBoard(){
  locked=false;
- const board=document.getElementById("board");
+ const board=$("board");
  board.innerHTML="";
- const normal=symbols[Math.floor(Math.random()*symbols.length)];
+ const count=level<10?3:level<25?4:level<50?4:5;
+ board.style.gridTemplateColumns="repeat("+count+",1fr)";
+ const total=count*count;
+ const normal=shapes[Math.floor(Math.random()*shapes.length)];
  let different;
- do{different=symbols[Math.floor(Math.random()*symbols.length)]}
+ do{different=shapes[Math.floor(Math.random()*shapes.length)]}
  while(different===normal);
- answer=Math.floor(Math.random()*9);
- for(let i=0;i<9;i++){
+ answer=Math.floor(Math.random()*total);
+
+ for(let i=0;i<total;i++){
   const b=document.createElement("button");
   b.className="tile";
   b.textContent=i===answer?different:normal;
@@ -85,46 +157,80 @@ function makeBoard(){
   b.onclick=()=>choose(i,b);
   board.appendChild(b);
  }
- document.getElementById("message").textContent=
- "Find the different tile!";
+ $("message").textContent="Find the one different tile!";
 }
+
 function choose(i,button){
  if(locked||lives<=0)return;
  if(i===answer){
   locked=true;
   button.classList.add("correct");
-  score+=10*level;
-  document.getElementById("message").textContent="Correct! Great job!";
-  update();
+  const earned=level*10;
+  score+=earned;
+  coins+=2;
+  if(score>best)best=score;
+  play(660);
+  $("message").textContent="Excellent! +"+earned+" points · +2 coins";
+  update();save();
+  if(level===100){
+   $("message").textContent="YOU DID IT! YOU BEAT ALL 100 LEVELS!";
+   return;
+  }
   setTimeout(()=>{
    level++;
-   update();
-   makeBoard();
-  },650);
+   update();save();makeBoard();
+  },700);
  }else{
   button.classList.add("wrong");
   button.disabled=true;
   lives--;
-  update();
+  play(180);
+  update();save();
   if(lives<=0){
    locked=true;
-   document.getElementById("message").textContent=
-    "Game over! Your score: "+score;
+   $("message").textContent="GAME OVER! Score: "+score+". Press NEW GAME.";
+   if(score>best)best=score;
+   save();update();
   }else{
-   document.getElementById("message").textContent=
-    "Not quite! Try another tile.";
+   $("message").textContent="Wrong tile! "+lives+" lives remaining.";
   }
  }
 }
-function showHint(){
+
+function hint(){
  if(locked||lives<=0)return;
- document.getElementById("message").textContent=
- "Look carefully: one shape is different.";
+ if(coins<5){
+  $("message").textContent="You need 5 coins for a hint. Win levels to earn coins!";
+  return;
+ }
+ coins-=5;
+ const tile=$("board").children[answer];
+ tile.style.border="3px solid #f6ca72";
+ tile.style.boxShadow="0 0 18px #f6ca72";
+ $("message").textContent="Hint activated! Look at the glowing tile.";
+ update();save();
 }
-function startGame(){
+
+function newRun(){
+ if(!confirm("Start a new game? Your saved best score and coins will remain."))return;
  level=1;score=0;lives=3;
- update();makeBoard();
+ update();save();makeBoard();
 }
+
+function dailyReward(){
+ const today=new Date().toLocaleDateString();
+ let last="";
+ try{last=localStorage.getItem("trickyDaily")||""}catch(e){}
+ if(last===today){
+  $("reward").textContent="Daily bonus already collected. Come back tomorrow!";
+  return;
+ }
+ coins+=10;
+ try{localStorage.setItem("trickyDaily",today)}catch(e){}
+ $("reward").textContent="Daily bonus collected! +10 coins!";
+ play(800);update();save();
+}
+
 update();
 makeBoard();
 </script>
