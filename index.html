@@ -1,1 +1,132 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRICKY TILES</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;padding:22px 14px;
+ font-family:Arial,sans-serif;color:#f5f1e8;
+ background:radial-gradient(circle at top,#29344b,#101522 65%);
+ display:flex;justify-content:center;align-items:center
+}
+.game{width:100%;max-width:440px;text-align:center}
+h1{font-size:34px;letter-spacing:4px;margin:8px 0;color:#f6ca72}
+.sub{color:#aab4c7;margin-bottom:24px}
+.stats{display:flex;justify-content:space-around;
+ background:#202b3d;border:1px solid #39465b;
+ border-radius:14px;padding:14px;margin-bottom:20px}
+.stat strong{display:block;font-size:22px;color:#f6ca72;margin-top:5px}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{
+ aspect-ratio:1;border:1px solid #56647b;border-radius:15px;
+ background:linear-gradient(145deg,#34435b,#202b3d);
+ color:white;font-size:34px;font-weight:bold;
+ cursor:pointer;box-shadow:0 4px 0 #111827
+}
+.tile:active{transform:translateY(3px);box-shadow:none}
+.tile.correct{background:#176b58;border-color:#48d6a0}
+.tile.wrong{background:#8a3542}
+.message{min-height:48px;margin:20px 0;color:#dce4f2}
+button.action{
+ border:0;border-radius:12px;padding:14px 22px;
+ background:#f2c46d;color:#1b2230;font-size:16px;
+ font-weight:bold;cursor:pointer;margin:5px
+}
+button.action.secondary{background:#34435b;color:white}
+.footer{font-size:12px;color:#8995a9;margin-top:24px}
+</style>
+</head>
+<body>
+<main class="game">
+<h1>TRICKY TILES</h1>
+<div class="sub">Think fast. Find the hidden pattern.</div>
+
+<div class="stats">
+ <div>LEVEL<strong id="level">1</strong></div>
+ <div>SCORE<strong id="score">0</strong></div>
+ <div>LIVES<strong id="lives">3</strong></div>
+</div>
+
+<div class="board" id="board"></div>
+<div class="message" id="message">Find the tile that is different!</div>
+<button class="action" onclick="startGame()">NEW GAME</button>
+<button class="action secondary" onclick="showHint()">HINT</button>
+<div class="footer">TRICKY TILES · A brain challenge</div>
+</main>
+
+<script>
+let level=1,score=0,lives=3,answer=0,locked=false;
+const symbols=["●","◆","▲","★","■","♥","✦","⬟"];
+
+function update(){
+ document.getElementById("level").textContent=level;
+ document.getElementById("score").textContent=score;
+ document.getElementById("lives").textContent=lives;
+}
+function makeBoard(){
+ locked=false;
+ const board=document.getElementById("board");
+ board.innerHTML="";
+ const normal=symbols[Math.floor(Math.random()*symbols.length)];
+ let different;
+ do{different=symbols[Math.floor(Math.random()*symbols.length)]}
+ while(different===normal);
+ answer=Math.floor(Math.random()*9);
+ for(let i=0;i<9;i++){
+  const b=document.createElement("button");
+  b.className="tile";
+  b.textContent=i===answer?different:normal;
+  b.setAttribute("aria-label","Tile "+(i+1));
+  b.onclick=()=>choose(i,b);
+  board.appendChild(b);
+ }
+ document.getElementById("message").textContent=
+ "Find the different tile!";
+}
+function choose(i,button){
+ if(locked||lives<=0)return;
+ if(i===answer){
+  locked=true;
+  button.classList.add("correct");
+  score+=10*level;
+  document.getElementById("message").textContent="Correct! Great job!";
+  update();
+  setTimeout(()=>{
+   level++;
+   update();
+   makeBoard();
+  },650);
+ }else{
+  button.classList.add("wrong");
+  button.disabled=true;
+  lives--;
+  update();
+  if(lives<=0){
+   locked=true;
+   document.getElementById("message").textContent=
+    "Game over! Your score: "+score;
+  }else{
+   document.getElementById("message").textContent=
+    "Not quite! Try another tile.";
+  }
+ }
+}
+function showHint(){
+ if(locked||lives<=0)return;
+ document.getElementById("message").textContent=
+ "Look carefully: one shape is different.";
+}
+function startGame(){
+ level=1;score=0;lives=3;
+ update();makeBoard();
+}
+update();
+makeBoard();
+</script>
+</body>
+</html>
